@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinesh Amblar — Catalog & Content Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12151a;
+    --surface:#1a1f26;
+    --surface-2:#20262e;
+    --border:#2a313b;
+    --text:#e7eaee;
+    --text-muted:#8d96a3;
+    --text-faint:#5c6572;
+    --accent-live:#3fbf8f;
+    --accent-amber:#e8a33d;
+    --accent-live-dim:rgba(63,191,143,0.14);
+    --accent-amber-dim:rgba(232,163,61,0.14);
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size:40px 40px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:0 28px;
+    position:relative;
+    z-index:1;
+  }
+
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.02em;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--text-faint);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:6px;
+    height:6px;
+    background:var(--accent-live);
+    border-radius:50%;
+    box-shadow:0 0 0 3px var(--accent-live-dim);
+    flex:none;
+  }
+
+  h1,h2,h3{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    padding:72px 0 56px;
+    border-bottom:1px solid var(--border);
+  }
+
+  .hero-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:24px;
+    flex-wrap:wrap;
+  }
+
+  .hero-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--accent-live);
+    background:var(--accent-live-dim);
+    border:1px solid rgba(63,191,143,0.35);
+    padding:5px 10px;
+    border-radius:3px;
+  }
+  .hero-tag .dot{width:5px;height:5px;border-radius:50%;background:var(--accent-live);}
+
+  h1.name{
+    font-size:44px;
+    line-height:1.1;
+    margin-top:18px;
+  }
+
+  .role-line{
+    color:var(--text-muted);
+    font-size:17px;
+    margin-top:14px;
+    max-width:560px;
+  }
+
+  .contact-block{
+    text-align:right;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--text-muted);
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    padding-top:4px;
+  }
+  .contact-block a{color:var(--text); text-decoration:none; border-bottom:1px dotted var(--text-faint);}
+  .contact-block a:hover{color:var(--accent-live); border-color:var(--accent-live);}
+
+  .cert-row{
+    display:flex;
+    gap:10px;
+    margin-top:28px;
+    flex-wrap:wrap;
+  }
+  .cert-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-muted);
+    border:1px solid var(--border);
+    padding:6px 12px;
+    border-radius:20px;
+    background:var(--surface);
+  }
+  .cert-pill b{color:var(--text); font-weight:600;}
+
+  /* ---------- SECTION LABELS ---------- */
+  section{padding:56px 0;}
+  section.divider{border-bottom:1px solid var(--border);}
+
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    margin-bottom:32px;
+  }
+  .section-head .idx{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-faint);
+  }
+  .section-head h2{font-size:22px;}
+
+  /* ---------- COMPETENCY CHIPS ---------- */
+  .chip-field{display:flex; flex-wrap:wrap; gap:10px;}
+  .chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--text-muted);
+    border:1px solid var(--border);
+    background:var(--surface);
+    padding:7px 13px;
+    border-radius:4px;
+    transition:border-color .18s ease, color .18s ease, transform .18s ease;
+  }
+  .chip:hover{
+    border-color:var(--accent-amber);
+    color:var(--text);
+    transform:translateY(-1px);
+  }
+
+  /* ---------- CATALOG PROJECT CARDS ---------- */
+  .catalog{
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+
+  .tag-card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:26px 28px 24px 40px;
+    transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    opacity:0;
+    transform:translateY(14px);
+    animation:stampIn .5s ease forwards;
+  }
+  .tag-card:nth-child(1){animation-delay:.05s;}
+  .tag-card:nth-child(2){animation-delay:.15s;}
+  .tag-card:nth-child(3){animation-delay:.25s;}
+  .tag-card:nth-child(4){animation-delay:.35s;}
+
+  @keyframes stampIn{
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  .tag-card:hover{
+    transform:translateY(-3px);
+    border-color:rgba(63,191,143,0.4);
+    box-shadow:0 10px 30px -12px rgba(0,0,0,0.5);
+  }
+
+  /* eyelet hole like a real inventory tag */
+  .tag-card::before{
+    content:"";
+    position:absolute;
+    left:16px;
+    top:50%;
+    transform:translateY(-50%);
+    width:11px;
+    height:11px;
+    border-radius:50%;
+    background:var(--bg);
+    border:1px solid var(--border);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+  }
+  .tag-card::after{
+    content:"";
+    position:absolute;
+    left:21.5px;
+    top:0;
+    bottom:0;
+    width:0;
+    border-left:1px dashed var(--border);
+  }
+
+  .tag-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+
+  .tag-id{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-faint);
+    letter-spacing:0.06em;
+  }
+
+  .tag-title{
+    font-size:19px;
+    margin-top:4px;
+    color:var(--text);
+  }
+
+  .tag-org{
+    font-size:13px;
+    color:var(--text-muted);
+    margin-top:3px;
+  }
+
+  .status-pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    padding:5px 11px;
+    border-radius:20px;
+    white-space:nowrap;
+    flex:none;
+  }
+  .status-live{color:var(--accent-live); background:var(--accent-live-dim); border:1px solid rgba(63,191,143,0.35);}
+  .status-done{color:var(--text-muted); background:rgba(255,255,255,0.04); border:1px solid var(--border);}
+
+  .tag-desc{
+    margin-top:14px;
+    color:var(--text-muted);
+    font-size:14.5px;
+    max-width:640px;
+  }
+
+  .tag-impact{
+    margin-top:16px;
+    display:inline-flex;
+    align-items:baseline;
+    gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .tag-impact .num{
+    font-size:20px;
+    font-weight:600;
+    color:var(--accent-amber);
+  }
+  .tag-impact .label{
+    font-size:12px;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+  }
+
+  .tag-stats{
+    display:flex;
+    gap:26px;
+    margin-top:18px;
+    padding-top:16px;
+    border-top:1px dashed var(--border);
+    flex-wrap:wrap;
+  }
+  .tag-stats .stat{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+  }
+  .tag-stats .snum{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:20px;
+    font-weight:600;
+    color:var(--text);
+  }
+  .tag-stats .snum.amber{color:var(--accent-amber);}
+  .tag-stats .slabel{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-faint);
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    max-width:150px;
+  }
+
+  /* ---------- EXPERIENCE TIMELINE ---------- */
+  .timeline{
+    display:flex;
+    flex-direction:column;
+  }
+  .trow{
+    display:grid;
+    grid-template-columns:150px 1fr;
+    gap:20px;
+    padding:16px 0;
+    border-top:1px solid var(--border);
+  }
+  .trow:first-child{border-top:none;}
+  .trow .dates{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:var(--text-faint);
+    padding-top:2px;
+  }
+  .trow .role{font-size:15.5px; color:var(--text); font-weight:500;}
+  .trow .org{font-size:13.5px; color:var(--text-muted); margin-top:2px;}
+
+  /* ---------- TOOLS ---------- */
+  .tools-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    color:var(--text-muted);
+    line-height:1.9;
+  }
+  .tools-line span{
+    color:var(--text);
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:3px;
+    padding:2px 7px;
+    margin:0 3px 6px 0;
+    display:inline-block;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:48px 0 64px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  footer .fnote{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-faint);
+  }
+  footer .flinks{
+    display:flex;
+    gap:18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+  }
+  footer a{color:var(--text-muted); text-decoration:none;}
+  footer a:hover{color:var(--accent-live);}
+
+  @media (max-width:640px){
+    h1.name{font-size:32px;}
+    .hero-top{flex-direction:column;}
+    .contact-block{text-align:left;}
+    .trow{grid-template-columns:1fr; gap:4px;}
+    .tag-card{padding:22px 20px 20px 34px;}
+    .tag-card::before{left:12px;}
+    .tag-card::after{left:17.5px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <span class="hero-tag"><span class="dot"></span>Available for new roles</span>
+        <h1 class="name">Dinesh Amblar</h1>
+        <p class="role-line">Certified Scrum Master driving catalog management, workflow optimization, and e-commerce content operations at scale — turning messy product data into accurate, discoverable, conversion-ready catalogs.</p>
+      </div>
+      <div class="contact-block">
+        <span>Pune, IN — 411001</span>
+        <a href="mailto:dnshamblar415@gmail.com">dnshamblar415@gmail.com</a>
+        <a href="tel:+918796248478">(+91) 8796248478</a>
+        <a href="https://linkedin.com/in/dinesh-amblar" target="_blank">linkedin.com/in/dinesh-amblar</a>
+      </div>
+    </div>
+
+    <div class="cert-row">
+      <span class="cert-pill"><b>CSM</b> — Certified Scrum Master</span>
+      <span class="cert-pill"><b>Lean Six Sigma</b> — White Belt</span>
+      <span class="cert-pill">13+ yrs in Web &amp; Catalog Operations</span>
+    </div>
+  </header>
+
+  <section class="divider">
+    <div class="section-head">
+      <span class="idx mono">ATTR</span>
+      <h2>Core Competencies</h2>
+    </div>
+    <div class="chip-field">
+      <span class="chip">Catalog Migration & Onboarding</span>
+      <span class="chip">Product Taxonomy & Categorization</span>
+      <span class="chip">E-Commerce Operations</span>
+      <span class="chip">Structured Dashboard Reporting</span>
+      <span class="chip">Data Reconciliation & Validation</span>
+      <span class="chip">Workflow Optimization</span>
+      <span class="chip">Root Cause Analysis (RCA)</span>
+      <span class="chip">SLA Adherence</span>
+      <span class="chip">Resource & Workload Planning</span>
+      <span class="chip">KPI Tracking</span>
+      <span class="chip">Conflict Resolution & Team Engagement</span>
+      <span class="chip">End-to-End Service Management</span>
+      <span class="chip">Risk Assessment & Mitigation</span>
+      <span class="chip">Cross-Functional Collaboration</span>
+      <span class="chip">Sprint Planning & Backlog Grooming</span>
+      <span class="chip">Business Requirement Docs (BRD)</span>
+      <span class="chip">Stakeholder Management</span>
+      <span class="chip">Rework Reduction</span>
+    </div>
+  </section>
+
+  <section class="divider">
+    <div class="section-head">
+      <span class="idx mono">CATALOG</span>
+      <h2>Projects Undertaken</h2>
+    </div>
+
+    <div class="catalog">
+
+      <div class="tag-card">
+        <div class="tag-top">
+          <div>
+            <div class="tag-id">SKU · PRJ-004</div>
+            <h3 class="tag-title">Rework Queue Optimization</h3>
+            <div class="tag-org">Ajio Reliance Retail Limited</div>
+          </div>
+          <span class="status-pill status-done">Completed</span>
+        </div>
+        <p class="tag-desc">Ran root-cause analysis across historical rework tickets, attribute requests, and category-level feedback to find where cataloging work was breaking. Introduced checklist-based validation and redefined QA checkpoints, then closed the loop between content and QC teams so failed updates fed back into the process instead of repeating.</p>
+        <div class="tag-stats">
+          <div class="stat">
+            <span class="snum">~6.5L</span>
+            <span class="slabel">rework SKUs received, CY 2023–24</span>
+          </div>
+          <div class="stat">
+            <span class="snum amber">−58%</span>
+            <span class="slabel">volume reduction achieved</span>
+          </div>
+          <div class="stat">
+            <span class="snum">~3L</span>
+            <span class="slabel">rework SKUs by end of CY 2025</span>
+          </div>
+        </div>
+        <div class="tag-impact"><span class="num">FTE freed</span><span class="label">bandwidth redirected to other BAU tasks</span></div>
+      </div>
+
+      <div class="tag-card">
+        <div class="tag-top">
+          <div>
+            <div class="tag-id">SKU · PRJ-003</div>
+            <h3 class="tag-title">Tira Beauty → Ajio Beauty Catalog Migration</h3>
+            <div class="tag-org">Ajio Reliance Retail Limited — Scrum Master</div>
+          </div>
+          <span class="status-pill status-done">Delivered on time</span>
+        </div>
+        <p class="tag-desc">Led the full migration of 30,000 SKUs — attribute mapping, brick mapping, content sanitization, and template creation — with no dedicated Scrum team in place. Translated Business Requirement Documents into working sprints and introduced planning, stand-ups, and reviews to keep the team aligned without a formal agile setup.</p>
+        <div class="tag-stats">
+          <div class="stat">
+            <span class="snum">30,000</span>
+            <span class="slabel">SKUs migrated</span>
+          </div>
+          <div class="stat">
+            <span class="snum amber">18% → 2%</span>
+            <span class="slabel">deficiency rate, start to end</span>
+          </div>
+          <div class="stat">
+            <span class="snum">1,000/wk</span>
+            <span class="slabel">sustained throughput</span>
+          </div>
+          <div class="stat">
+            <span class="snum">100%</span>
+            <span class="slabel">SLA & accuracy maintained</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tag-card">
+        <div class="tag-top">
+          <div>
+            <div class="tag-id">SKU · PRJ-002</div>
+            <h3 class="tag-title">PLP Filter Clean-Up</h3>
+            <div class="tag-org">Ajio Reliance Retail Limited</div>
+          </div>
+          <span class="status-pill status-done">Completed</span>
+        </div>
+        <p class="tag-desc">Led a cross-functional initiative to clean up duplicate Product Listing Page filters across the entire beauty catalog — 30+ categories and sub-categories — validating attributes and standardizing the underlying taxonomy and backend mapping. Coordinated closely with Tech, Brand, Category, and QA teams to track down and eliminate duplicates at the source.</p>
+        <div class="tag-stats">
+          <div class="stat">
+            <span class="snum">30+</span>
+            <span class="slabel">categories & sub-categories covered</span>
+          </div>
+          <div class="stat">
+            <span class="snum amber">0</span>
+            <span class="slabel">duplicate filter values remaining</span>
+          </div>
+          <div class="stat">
+            <span class="snum">4 teams</span>
+            <span class="slabel">Tech, Brand, Category, QA aligned</span>
+          </div>
+        </div>
+        <div class="tag-impact"><span class="num">Smoother</span><span class="label">customer journey & navigation</span></div>
+      </div>
+
+      <div class="tag-card">
+        <div class="tag-top">
+          <div>
+            <div class="tag-id">SKU · PRJ-001</div>
+            <h3 class="tag-title">Swadesh Articles Listing on AJIO Luxe</h3>
+            <div class="tag-org">Swadesh Format — Catalog Operations</div>
+          </div>
+          <span class="status-pill status-live">In progress</span>
+        </div>
+        <p class="tag-desc">Managing the listing of 10,000+ SKUs from Swadesh onto AJIO Luxe in a non-formal Scrum setup, coordinating across Tech, Brand, Operations, and business stakeholders. The process spans category/style mapping against AJIO Luxe's brick and style structure, template standardization, and post-go-live testing of site journeys and mobile UAT — while holding SLA and accuracy at 100% throughout.</p>
+        <div class="tag-stats">
+          <div class="stat">
+            <span class="snum">10,000+</span>
+            <span class="slabel">SKUs in scope</span>
+          </div>
+          <div class="stat">
+            <span class="snum amber">100% / 100%</span>
+            <span class="slabel">SLA & accuracy maintained</span>
+          </div>
+          <div class="stat">
+            <span class="snum">4 groups</span>
+            <span class="slabel">Tech, Brand, Ops, Stakeholders aligned</span>
+          </div>
+        </div>
+        <div class="tag-impact"><span class="num">Governed via</span><span class="label">RAID log, project & status trackers</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="divider">
+    <div class="section-head">
+      <span class="idx mono">LOG</span>
+      <h2>Experience</h2>
+    </div>
+    <div class="timeline">
+      <div class="trow">
+        <div class="dates">Since Nov '25</div>
+        <div>
+          <div class="role">Deputy Manager</div>
+          <div class="org">Swadesh Format</div>
+        </div>
+      </div>
+      <div class="trow">
+        <div class="dates">Aug '22 – Oct '25</div>
+        <div>
+          <div class="role">Deputy Content Manager</div>
+          <div class="org">Ajio Reliance Retail Limited</div>
+        </div>
+      </div>
+      <div class="trow">
+        <div class="dates">Jul '21 – Aug '22</div>
+        <div>
+          <div class="role">Lead — Operations & Delivery</div>
+          <div class="org">Vasta Bio-Informatics Private Limited</div>
+        </div>
+      </div>
+      <div class="trow">
+        <div class="dates">Feb '13 – Jul '21</div>
+        <div>
+          <div class="role">Process Leader — Web Operations</div>
+          <div class="org">Capita India Private Limited</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="divider">
+    <div class="section-head">
+      <span class="idx mono">STACK</span>
+      <h2>Tools & Platforms</h2>
+    </div>
+    <p class="tools-line">
+      <span>JIRA</span><span>Confluence</span><span>Trello</span><span>Slack</span><span>Azure</span><span>G-Suite</span><span>AWS</span><span>ECMC</span><span>Fynd</span><span>PIM</span><span>ICM</span><span>CE</span><span>VMS</span><span>Excel</span><span>RStudio</span>
+    </p>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <span class="idx mono">EDU</span>
+      <h2>Education</h2>
+    </div>
+    <p style="color:var(--text-muted); font-size:14.5px;">B.Com — Pune University, 2012</p>
+    <p style="color:var(--text-faint); font-size:13px; margin-top:6px;" class="mono">Languages: English · Hindi · Marathi · Tamil</p>
+  </section>
+
+  <footer>
+    <span class="fnote">Last updated Jul 2026</span>
+    <div class="flinks">
+      <a href="mailto:dnshamblar415@gmail.com">Email</a>
+      <a href="tel:+918796248478">Call</a>
+      <a href="https://linkedin.com/in/dinesh-amblar" target="_blank">LinkedIn</a>
+    </div>
+  </footer>
+
+</div>
+
+</body>
+</html>
